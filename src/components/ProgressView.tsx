@@ -152,7 +152,7 @@ export function ProgressView({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-error dark:hover:text-dark-error hover:border-light-error dark:hover:border-dark-error font-label text-[12px] font-medium cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Đặt lại tiến độ mẫu</span>
+            <span>Xóa tiến độ, học lại từ đầu</span>
           </button>
         ) : (
           <div className="flex items-center gap-2">
@@ -164,7 +164,7 @@ export function ProgressView({
               }}
               className="px-3 py-1.5 rounded-lg bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error font-label text-[12px] font-semibold cursor-pointer"
             >
-              Xác nhận đặt lại
+              Xác nhận xóa
             </button>
             <button
               type="button"

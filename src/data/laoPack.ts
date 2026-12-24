@@ -1,6 +1,5 @@
 import type {
   ConsonantItem,
-  DailyReviewPoint,
   LessonItem,
   RoleplayScenario,
   SrsCard,
@@ -13,31 +12,34 @@ import {
   buildAdvancedSrsCards,
 } from './lessonsAdvanced';
 
+// Theo BASE_URL để ảnh vẫn đúng khi app nằm trong thư mục con (GitHub Pages).
+const IMAGE_DIR = `${import.meta.env.BASE_URL}src/assets/images/`;
+
 export const CULTURAL_MEDIA = {
-  greeting: '/src/assets/images/lesson_greeting_nop_1798092133052.jpg',
-  market: '/src/assets/images/lesson_morning_market_1798092134531.jpg',
-  cuisine: '/src/assets/images/lesson_lao_cuisine_1798092133641.jpg',
-  patuxai: '/src/assets/images/vientiane_patuxai_scene_1798092133898.jpg',
-  office: '/src/assets/images/roleplay_modern_office_1798092133613.jpg',
-  scriptHeritage: '/src/assets/images/lao_script_heritage_1798092133433.jpg',
+  greeting: `${IMAGE_DIR}lesson_greeting_nop_1798092133052.jpg`,
+  market: `${IMAGE_DIR}lesson_morning_market_1798092134531.jpg`,
+  cuisine: `${IMAGE_DIR}lesson_lao_cuisine_1798092133641.jpg`,
+  patuxai: `${IMAGE_DIR}vientiane_patuxai_scene_1798092133898.jpg`,
+  office: `${IMAGE_DIR}roleplay_modern_office_1798092133613.jpg`,
+  scriptHeritage: `${IMAGE_DIR}lao_script_heritage_1798092133433.jpg`,
 } as const;
 
 export const MNEMONIC_MEDIA = {
-  chicken: '/src/assets/images/mnemonic_ko_chicken_1798092481729.jpg',
-  egg: '/src/assets/images/mnemonic_kho_egg_1798092485251.jpg',
-  tiger: '/src/assets/images/mnemonic_so_tiger_1798092483934.jpg',
-  elephant: '/src/assets/images/mnemonic_so_elephant_1798092484375.jpg',
-  fish: '/src/assets/images/mnemonic_po_fish_1798092485806.jpg',
-  cat: '/src/assets/images/mnemonic_mo_cat_1798092484587.jpg',
+  chicken: `${IMAGE_DIR}mnemonic_ko_chicken_1798092481729.jpg`,
+  egg: `${IMAGE_DIR}mnemonic_kho_egg_1798092485251.jpg`,
+  tiger: `${IMAGE_DIR}mnemonic_so_tiger_1798092483934.jpg`,
+  elephant: `${IMAGE_DIR}mnemonic_so_elephant_1798092484375.jpg`,
+  fish: `${IMAGE_DIR}mnemonic_po_fish_1798092485806.jpg`,
+  cat: `${IMAGE_DIR}mnemonic_mo_cat_1798092484587.jpg`,
 } as const;
 
 export const READING_SCENE_MEDIA = {
-  introName: '/src/assets/images/read_intro_name_1798092940105.jpg',
-  howAreYou: '/src/assets/images/read_how_are_you_1798092942893.jpg',
-  askPrice: '/src/assets/images/read_ask_price_1798092942511.jpg',
-  bargainPrice: '/src/assets/images/read_bargain_price_1798092942318.jpg',
-  orderFood: '/src/assets/images/read_order_food_1798092944436.jpg',
-  noChili: '/src/assets/images/read_no_chili_1798092943790.jpg',
+  introName: `${IMAGE_DIR}read_intro_name_1798092940105.jpg`,
+  howAreYou: `${IMAGE_DIR}read_how_are_you_1798092942893.jpg`,
+  askPrice: `${IMAGE_DIR}read_ask_price_1798092942511.jpg`,
+  bargainPrice: `${IMAGE_DIR}read_bargain_price_1798092942318.jpg`,
+  orderFood: `${IMAGE_DIR}read_order_food_1798092944436.jpg`,
+  noChili: `${IMAGE_DIR}read_no_chili_1798092943790.jpg`,
 } as const;
 
 export const CONSONANTS: ConsonantItem[] = [
@@ -115,7 +117,7 @@ export const CONSONANTS: ConsonantItem[] = [
     sound: 'k (không bật hơi)',
     vi: 'co',
     mnemonicImage: MNEMONIC_MEDIA.chicken,
-    mnemonicTip: 'Đỉnh nhọn phía trên giống mỏ con gà đang mổ thóc — nhớ “Co Cày = Con gà”.',
+    mnemonicTip: 'Đỉnh nhọn phía trên giống mỏ con gà đang mổ thóc — nhớ “Co Cay = Con gà”.',
   },
   {
     id: 'cho-chok',
@@ -399,13 +401,13 @@ export const VOWELS: VowelItem[] = [
   { id: 'v9', char: 'ເxະ', latin: 'e (ngắn)', length: 'ngắn', example: 'ເຕະ', exampleMeaning: 'te (đá)', mnemonicTip: 'Đứng trước phụ âm kết hợp ະ ở sau để ngắt ngắn âm “ê”.' },
   { id: 'v10', char: 'ເx', latin: 'ee (dài)', length: 'dài', example: 'ເປ', exampleMeaning: 'pee (cái võng)', mnemonicTip: 'Một nét cao đứng trước phụ âm, đọc kéo dài “êê”.' },
   { id: 'v11', char: 'ແxະ', latin: 'ae (ngắn)', length: 'ngắn', example: 'ແປະ', exampleMeaning: 'pae (dán)', mnemonicTip: 'Hai nét đứng trước + ະ sau, đọc ngắn “e”.' },
-  { id: 'v12', char: 'ແx', latin: 'aae (dài)', length: 'dài', example: 'ແມ', exampleMeaning: 'mae (mẹ)', visualKey: 'do-dek', mnemonicTip: 'Hai nét song song đứng trước phụ âm — nhớ từ ແມ່ (mẹ), ແມວ (mèo).' },
+  { id: 'v12', char: 'ແx', latin: 'aae (dài)', length: 'dài', example: 'ແມ່', exampleMeaning: 'mae (mẹ)', visualKey: 'do-dek', mnemonicTip: 'Hai nét song song đứng trước phụ âm — nhớ từ ແມ່ (mẹ), ແມວ (mèo).' },
   { id: 'v13', char: 'ໂxະ', latin: 'o (ngắn)', length: 'ngắn', example: 'ໂປະ', exampleMeaning: 'po', mnemonicTip: 'Nét mũ cong cao đứng trước + ະ sau, đọc ngắn “ô”.' },
   { id: 'v14', char: 'ໂx', latin: 'oo (dài)', length: 'dài', example: 'ໂຕ', exampleMeaning: 'too (con/chiếc)', mnemonicTip: 'Nét uốn cao trước phụ âm — nhớ từ ໂອ (cái tô).' },
-  { id: 'v15', char: 'ເxາະ', latin: 'ơ/o (ngắn)', length: 'ngắn', example: 'ເກາະ', exampleMeaning: 'ko (hòn đảo)', mnemonicTip: 'Bao quanh phụ âm, đọc ngắn “o” như ໂກະ/ເກາະ (hòn đảo).' },
+  { id: 'v15', char: 'ເxາະ', latin: 'ơ/o (ngắn)', length: 'ngắn', example: 'ເກາະ', exampleMeaning: 'ko (hòn đảo)', mnemonicTip: 'Bao quanh phụ âm, đọc ngắn “o” như ເກາະ (hòn đảo).' },
   { id: 'v16', char: 'xໍ', latin: 'oo (dài)', length: 'dài', example: 'ພໍ', exampleMeaning: 'phoo (đủ)', mnemonicTip: 'Dấu tròn nhỏ trên đầu, đọc tròn miệng “oo”.' },
-  { id: 'v17', char: 'ເxິ', latin: 'ơ (ngắn)', length: 'ngắn', example: 'ເກິ', exampleMeaning: 'kơ', mnemonicTip: 'Kết hợp เ và ິ để tạo âm “ơ” ngắn.' },
-  { id: 'v18', char: 'ເxີ', latin: 'ơơ (dài)', length: 'dài', example: 'ເຈີ', exampleMeaning: 'chơơ (gặp)', mnemonicTip: 'Kết hợp เ và ີ tạo âm “ơơ” kéo dài.' },
+  { id: 'v17', char: 'ເxິ', latin: 'ơ (ngắn)', length: 'ngắn', example: 'ເກິ', exampleMeaning: 'kơ', mnemonicTip: 'Kết hợp ເ và ິ để tạo âm “ơ” ngắn.' },
+  { id: 'v18', char: 'ເxີ', latin: 'ơơ (dài)', length: 'dài', example: 'ເຈີ', exampleMeaning: 'chơơ (gặp)', mnemonicTip: 'Kết hợp ເ và ີ tạo âm “ơơ” kéo dài.' },
   { id: 'v19', char: 'ເxັຍ', latin: 'ia (ngắn)', length: 'ngắn', example: 'ເກັຍ', exampleMeaning: 'kia', mnemonicTip: 'Nguyên âm đôi “ia” đọc ngắn gọn.' },
   { id: 'v20', char: 'ເxຍ', latin: 'iia (dài)', length: 'dài', example: 'ເມຍ', exampleMeaning: 'miia (vợ)', mnemonicTip: 'Nguyên âm đôi “iia” kéo dài nhẹ nhàng.' },
   { id: 'v21', char: 'ເxຶອ', latin: 'ưa (ngắn)', length: 'ngắn', example: 'ເກຶອ', exampleMeaning: 'kưa', mnemonicTip: 'Nguyên âm đôi “ưa” đọc nhanh.' },
@@ -677,6 +679,7 @@ export const LESSONS: LessonItem[] = [
           { text: 'ມື້ອື່ນ', latin: 'mue-uen', phoneticVi: 'mự-ừn', meaning: 'Ngày mai', visualKey: 'word-time', mnemonicTip: 'ມື້ (ngày) + ອື່ນ (khác/tiếp theo).' },
           { text: 'ພວກເຮົາ', latin: 'phuak-hao', phoneticVi: 'phuộc-hâu', meaning: 'Chúng ta', visualKey: 'word-family', mnemonicTip: 'Đại từ số nhiều chỉ cả nhóm.' },
           { text: 'ປະຊຸມ', latin: 'pasum', phoneticVi: 'pạ-xum', meaning: 'Họp', visualKey: 'word-work', mnemonicTip: 'Từ công sở rất phổ biến khi làm việc với đối tác Lào.' },
+          { text: 'ກັນ', latin: 'kan', phoneticVi: 'căn', meaning: 'Cùng nhau', visualKey: 'word-family', mnemonicTip: 'Đặt sau động từ để chỉ việc cả nhóm cùng làm.' },
           { text: 'ຈັກໂມງ', latin: 'chak mong', phoneticVi: 'chắc mông', meaning: 'Mấy giờ?', visualKey: 'word-time', mnemonicTip: 'ຈັກ (mấy) + ໂມງ (giờ).' },
         ],
       },
@@ -715,8 +718,8 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     phonetic: 'khop-chai lai-lai • khọp-chay lải-lải',
     image: CULTURAL_MEDIA.greeting,
     imageAlt: 'Minh họa lời cảm ơn và cử chỉ Nop lịch sự',
-    reps: 1,
-    interval: 6,
+    reps: 0,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -728,7 +731,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: MNEMONIC_MEDIA.chicken,
     imageAlt: 'Minh họa con gà cho chữ ກ',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -739,9 +742,9 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     phonetic: 'lakha thao-dai • la-kha thàu-đay',
     image: READING_SCENE_MEDIA.askPrice,
     imageAlt: 'Minh họa hỏi giá tại chợ Sáng Viêng Chăn',
-    reps: 1,
-    interval: 4,
-    ef: 2.4,
+    reps: 0,
+    interval: 0,
+    ef: 2.5,
   },
   {
     id: 'c4',
@@ -751,9 +754,9 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     phonetic: 'saep lai • xẹp lải',
     image: CULTURAL_MEDIA.cuisine,
     imageAlt: 'Minh họa ẩm thực truyền thống Lào',
-    reps: 2,
-    interval: 8,
-    ef: 2.6,
+    reps: 0,
+    interval: 0,
+    ef: 2.5,
   },
   {
     id: 'c5',
@@ -764,7 +767,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.scriptHeritage,
     imageAlt: 'Minh họa nghệ thuật viết chữ Lào cổ truyền',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -775,8 +778,8 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     phonetic: 'kho-thot • khỏ-thốt',
     image: CULTURAL_MEDIA.office,
     imageAlt: 'Minh họa giao tiếp lịch sự hằng ngày',
-    reps: 1,
-    interval: 5,
+    reps: 0,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -788,7 +791,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: READING_SCENE_MEDIA.orderFood,
     imageAlt: 'Minh họa giỏ xôi nếp truyền thống Lào',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -800,7 +803,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: READING_SCENE_MEDIA.noChili,
     imageAlt: 'Minh họa dặn quán ăn không bỏ ớt',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -812,7 +815,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: READING_SCENE_MEDIA.bargainPrice,
     imageAlt: 'Minh họa mặc cả thân thiện ngoài chợ',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -824,7 +827,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: MNEMONIC_MEDIA.elephant,
     imageAlt: 'Minh họa chú voi Lào',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -836,7 +839,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: MNEMONIC_MEDIA.fish,
     imageAlt: 'Minh họa con cá sông Mê Kông',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -848,7 +851,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: MNEMONIC_MEDIA.cat,
     imageAlt: 'Minh họa chú mèo ngồi trên chiếu',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -860,7 +863,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.patuxai,
     imageAlt: 'Minh họa Khải Hoàn Môn Patuxai',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -872,7 +875,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.patuxai,
     imageAlt: 'Minh họa đại lộ đi thẳng tới Patuxai',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -884,7 +887,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: READING_SCENE_MEDIA.howAreYou,
     imageAlt: 'Minh họa gia đình và bạn bè thân thiết',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -896,7 +899,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.office,
     imageAlt: 'Minh họa lên lịch làm việc cho ngày mai',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -908,7 +911,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.office,
     imageAlt: 'Minh họa hỏi giờ hẹn họp',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   {
@@ -920,7 +923,7 @@ export const INITIAL_SRS_DECK: SrsCard[] = [
     image: CULTURAL_MEDIA.greeting,
     imageAlt: 'Minh họa lời đáp lịch sự thân thiện',
     reps: 0,
-    interval: 1,
+    interval: 0,
     ef: 2.5,
   },
   ...buildAdvancedSrsCards({ cultural: CULTURAL_MEDIA, reading: READING_SCENE_MEDIA }),
@@ -1031,24 +1034,3 @@ export const SCENARIOS: RoleplayScenario[] = [
   ...buildAdvancedScenarios({ cultural: CULTURAL_MEDIA, reading: READING_SCENE_MEDIA }),
 ];
 
-export const INITIAL_MASTERED_CHARS: string[] = [
-  'ko-kai',
-  'cho-chok',
-  'do-dek',
-  'kho-khai',
-  'so-sua',
-  'bo-bae',
-  'po-pa',
-  'no-nok',
-  'mo-maeo',
-];
-
-export const INITIAL_DAILY_REVIEWS: DailyReviewPoint[] = [
-  { day: 'T2', count: 10 },
-  { day: 'T3', count: 14 },
-  { day: 'T4', count: 8 },
-  { day: 'T5', count: 18 },
-  { day: 'T6', count: 15 },
-  { day: 'T7', count: 12 },
-  { day: 'CN', count: 20 },
-];

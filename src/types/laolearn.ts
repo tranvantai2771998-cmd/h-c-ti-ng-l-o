@@ -113,7 +113,8 @@ export interface SrsCard {
   reps: number;
   interval: number;
   ef: number;
-  reviewedToday?: boolean;
+  /** Ngày đến hạn (YYYY-MM-DD, giờ địa phương). Trống = thẻ mới, đến hạn ngay. */
+  dueDate?: string;
 }
 
 export interface RoleplaySuggestion {
@@ -150,12 +151,11 @@ export interface DailyReviewPoint {
 
 export interface PersistedProgress {
   xp: number;
-  streak: number;
   masteredChars: string[];
   completedQuizzes: string[];
   srsDeck: SrsCard[];
-  dailyReviews: DailyReviewPoint[];
-  wordsLearned: number;
+  /** Số lượt ôn theo ngày, khóa là YYYY-MM-DD. */
+  reviewsByDate: Record<string, number>;
   showRoman: boolean;
   darkMode: boolean;
   activeLessonId: string;

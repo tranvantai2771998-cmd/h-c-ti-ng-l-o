@@ -18,9 +18,9 @@ export function IllustratedMedia({
   imgClassName = 'w-full h-full object-cover',
   eager = false,
 }: IllustratedMediaProps) {
-  const [hasError, setHasError] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-  if (hasError || !src) {
+  if (!src || failedSrc === src) {
     return (
       <div
         role="img"
@@ -49,7 +49,7 @@ export function IllustratedMedia({
         alt={alt}
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
-        onError={() => setHasError(true)}
+        onError={() => setFailedSrc(src)}
         className={imgClassName}
       />
     </div>
