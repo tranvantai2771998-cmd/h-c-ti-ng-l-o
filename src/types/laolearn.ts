@@ -119,8 +119,13 @@ export interface SrsCard {
 
 export interface RoleplaySuggestion {
   lao: string;
+  phoneticVi: string;
+  /** Tên hình trong public/emoji: người nói trước, rồi tới các vật minh họa. */
+  scene: string[];
   vi: string;
   replyLao: string;
+  replyPhoneticVi: string;
+  replyScene: string[];
   replyVi: string;
 }
 
@@ -133,14 +138,26 @@ export interface RoleplayScenario {
   image: string;
   imageAlt: string;
   botLao: string;
+  botPhoneticVi: string;
+  botScene: string[];
   botVi: string;
   suggestions: RoleplaySuggestion[];
+}
+
+export interface VoiceClip {
+  url: string;
+  /** Điểm giống giọng mẫu (0–100); trống khi không chấm được. */
+  score?: number;
 }
 
 export interface ChatMessage {
   id: string;
   sender: 'bot' | 'user';
   lao: string;
+  phoneticVi?: string;
+  scene: string[];
+  /** Bản thu giọng người học cho lượt này. */
+  clip?: VoiceClip;
   vi: string;
 }
 

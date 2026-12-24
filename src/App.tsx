@@ -259,7 +259,10 @@ export default function App() {
           )}
 
           {activeTab === 'roleplay' && (
-            <RoleplayView onPracticeTurn={handlePracticeRoleplayTurn} />
+            <RoleplayView
+              showRoman={progress.showRoman}
+              onPracticeTurn={handlePracticeRoleplayTurn}
+            />
           )}
 
           {activeTab === 'progress' && (

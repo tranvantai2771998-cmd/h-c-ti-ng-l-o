@@ -1,0 +1,2 @@
+Hình trong thư mục này lấy từ Fluent Emoji của Microsoft, giấy phép MIT.
+https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE

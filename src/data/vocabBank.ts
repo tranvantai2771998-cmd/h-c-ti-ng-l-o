@@ -654,7 +654,7 @@ export const VOCAB_BANK: VocabWord[] = [
     id: 'w-chao',
     lao: 'ເຈົ້າ',
     latin: 'chao',
-    phoneticVi: 'chậu',
+    phoneticVi: 'chạu',
     vi: 'Bạn / Anh / Chị',
     category: 'family',
     level: 'A0',
