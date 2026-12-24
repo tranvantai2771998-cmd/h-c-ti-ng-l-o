@@ -6,22 +6,36 @@ import { RoleplayView } from './components/RoleplayView';
 import { ScriptView } from './components/ScriptView';
 import { Sidebar } from './components/Sidebar';
 import { SrsView } from './components/SrsView';
+import { VoiceNotice } from './components/VoiceNotice';
 import { VocabView } from './components/VocabView';
 import { CONSONANTS } from './data/laoPack';
 import { VOCAB_BANK } from './data/vocabBank';
 import type { NavTab, PersistedProgress, SrsCard, VocabWord } from './types/laolearn';
+import { getLast7Days, getStreak, toDateKey } from './utils/dates';
+import { isDue, scheduleCard, type SrsRating } from './utils/srs';
 import { getDefaultProgress, loadProgress, saveProgress } from './utils/storage';
 
-function bumpTodayReview(dailyReviews: PersistedProgress['dailyReviews']) {
-  return dailyReviews.map((item, idx) =>
-    idx === dailyReviews.length - 1 ? { ...item, count: item.count + 1 } : item,
-  );
+function bumpTodayReview(reviewsByDate: PersistedProgress['reviewsByDate']) {
+  const today = toDateKey();
+  return { ...reviewsByDate, [today]: (reviewsByDate[today] ?? 0) + 1 };
 }
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('learn');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [progress, setProgress] = useState<PersistedProgress>(() => loadProgress());
+
+  // Sang ngày mới khi app vẫn mở: tính lại thẻ đến hạn và chuỗi ngày học
+  const [today, setToday] = useState(() => toDateKey());
+  useEffect(() => {
+    const refresh = () => setToday(toDateKey());
+    const timer = window.setInterval(refresh, 60_000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -38,7 +52,10 @@ export default function App() {
     saveProgress(progress);
   }, [progress]);
 
-  const srsDueCount = progress.srsDeck.filter((c) => !c.reviewedToday).length;
+  const srsDueCount = progress.srsDeck.filter((c) => isDue(c, today)).length;
+  const streak = getStreak(progress.reviewsByDate, today);
+  const dailyReviews = getLast7Days(progress.reviewsByDate, today);
+  const wordsLearned = progress.srsDeck.filter((c) => c.kind !== 'Chữ cái' && c.reps > 0).length;
   const srsFronts = useMemo(
     () => new Set(progress.srsDeck.map((c) => c.front)),
     [progress.srsDeck],
@@ -65,9 +82,8 @@ export default function App() {
       return {
         ...prev,
         xp: prev.xp + 20,
-        wordsLearned: prev.wordsLearned + 2,
         completedQuizzes: [...prev.completedQuizzes, lessonId],
-        dailyReviews: bumpTodayReview(prev.dailyReviews),
+        reviewsByDate: bumpTodayReview(prev.reviewsByDate),
       };
     });
   };
@@ -78,6 +94,7 @@ export default function App() {
       if (exists) {
         return {
           ...prev,
+          xp: Math.max(0, prev.xp - 10),
           masteredChars: prev.masteredChars.filter((id) => id !== charId),
         };
       }
@@ -85,59 +102,28 @@ export default function App() {
         ...prev,
         xp: prev.xp + 10,
         masteredChars: [...prev.masteredChars, charId],
-        dailyReviews: bumpTodayReview(prev.dailyReviews),
+        reviewsByDate: bumpTodayReview(prev.reviewsByDate),
       };
     });
   };
 
-  const handleRateSrsCard = (cardId: string, rating: 1 | 2 | 3 | 4) => {
+  const handleRateSrsCard = (cardId: string, rating: SrsRating) => {
     setProgress((prev) => {
-      const quality = rating === 1 ? 1 : rating === 2 ? 3 : rating === 3 ? 4 : 5;
-      const updatedDeck = prev.srsDeck.map((card) => {
-        if (card.id !== cardId) return card;
-
-        let nextReps = card.reps;
-        let nextInterval = card.interval;
-
-        if (rating < 2) {
-          nextReps = 0;
-          nextInterval = 1;
-        } else {
-          nextReps += 1;
-          if (nextReps === 1) nextInterval = 1;
-          else if (nextReps === 2) nextInterval = 6;
-          else nextInterval = Math.round(card.interval * card.ef);
-        }
-
-        const nextEf = Math.max(
-          1.3,
-          card.ef + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)),
-        );
-
-        return {
-          ...card,
-          reps: nextReps,
-          interval: nextInterval,
-          ef: Number(nextEf.toFixed(2)),
-          reviewedToday: true,
-        };
-      });
-
+      const card = prev.srsDeck.find((c) => c.id === cardId);
+      if (!card) return prev;
+      const updated = scheduleCard(card, rating);
+      // Thẻ "Quên" vẫn đến hạn hôm nay: đưa xuống cuối để gặp lại sau các thẻ khác.
+      const srsDeck =
+        rating === 1
+          ? [...prev.srsDeck.filter((c) => c.id !== cardId), updated]
+          : prev.srsDeck.map((c) => (c.id === cardId ? updated : c));
       return {
         ...prev,
         xp: prev.xp + 5,
-        wordsLearned: rating >= 3 ? prev.wordsLearned + 1 : prev.wordsLearned,
-        srsDeck: updatedDeck,
-        dailyReviews: bumpTodayReview(prev.dailyReviews),
+        srsDeck,
+        reviewsByDate: bumpTodayReview(prev.reviewsByDate),
       };
     });
-  };
-
-  const handleResetSrsQueue = () => {
-    setProgress((prev) => ({
-      ...prev,
-      srsDeck: prev.srsDeck.map((c) => ({ ...c, reviewedToday: false })),
-    }));
   };
 
   const handleAddVocabToSrs = (word: VocabWord) => {
@@ -153,9 +139,8 @@ export default function App() {
         image: word.image,
         imageAlt: word.vi,
         reps: 0,
-        interval: 1,
+        interval: 0,
         ef: 2.5,
-        reviewedToday: false,
       };
       return {
         ...prev,
@@ -182,9 +167,8 @@ export default function App() {
           image: word.image,
           imageAlt: word.vi,
           reps: 0,
-          interval: 1,
+          interval: 0,
           ef: 2.5,
-          reviewedToday: false,
         });
       }
       if (additions.length === 0) return prev;
@@ -199,7 +183,7 @@ export default function App() {
     setProgress((prev) => ({
       ...prev,
       xp: prev.xp + 15,
-      dailyReviews: bumpTodayReview(prev.dailyReviews),
+      reviewsByDate: bumpTodayReview(prev.reviewsByDate),
     }));
   };
 
@@ -226,7 +210,7 @@ export default function App() {
       <div className="flex-1 flex flex-col min-w-0">
         <Header
           activeTab={activeTab}
-          streak={progress.streak}
+          streak={streak}
           xp={progress.xp}
           showRoman={progress.showRoman}
           darkMode={progress.darkMode}
@@ -236,6 +220,8 @@ export default function App() {
         />
 
         <main className="flex-1 p-4 sm:p-6 max-w-5xl w-full mx-auto flex flex-col gap-6">
+          <VoiceNotice />
+
           {activeTab === 'learn' && (
             <LearnView
               activeLessonId={progress.activeLessonId}
@@ -267,8 +253,8 @@ export default function App() {
           {activeTab === 'srs' && (
             <SrsView
               deck={progress.srsDeck}
+              today={today}
               onRateCard={handleRateSrsCard}
-              onResetQueue={handleResetSrsQueue}
             />
           )}
 
@@ -278,11 +264,11 @@ export default function App() {
 
           {activeTab === 'progress' && (
             <ProgressView
-              streak={progress.streak}
+              streak={streak}
               xp={progress.xp}
               masteredCharsCount={masteredConsonantsCount}
-              wordsLearned={progress.wordsLearned}
-              dailyReviews={progress.dailyReviews}
+              wordsLearned={wordsLearned}
+              dailyReviews={dailyReviews}
               onResetAllProgress={handleResetAllProgress}
             />
           )}

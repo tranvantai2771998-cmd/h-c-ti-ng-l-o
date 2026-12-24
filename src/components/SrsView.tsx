@@ -2,23 +2,32 @@ import { Gauge, RotateCcw, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import type { SrsCard } from '../types/laolearn';
 import { speakLao } from '../utils/audio';
+import { isDue, scheduleCard, type SrsRating } from '../utils/srs';
 import { IllustratedMedia } from './IllustratedMedia';
 
 interface SrsViewProps {
   deck: SrsCard[];
-  onRateCard: (cardId: string, rating: 1 | 2 | 3 | 4) => void;
-  onResetQueue: () => void;
+  today: string;
+  onRateCard: (cardId: string, rating: SrsRating) => void;
 }
 
-export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
+export function SrsView({ deck, today, onRateCard }: SrsViewProps) {
   const [isFlipped, setIsFlipped] = useState(false);
 
-  const dueCards = deck.filter((c) => !c.reviewedToday);
-  const currentCard = dueCards[0];
+  // Hàng đợi "luyện thêm" sau khi hết thẻ đến hạn: không làm thay đổi lịch ôn
+  const [extraIds, setExtraIds] = useState<string[]>([]);
 
-  const handleRate = (rating: 1 | 2 | 3 | 4) => {
+  const dueCards = deck.filter((c) => isDue(c, today));
+  const isExtra = dueCards.length === 0 && extraIds.length > 0;
+  const currentCard = isExtra ? deck.find((c) => c.id === extraIds[0]) : dueCards[0];
+
+  const handleRate = (rating: SrsRating) => {
     if (!currentCard) return;
-    onRateCard(currentCard.id, rating);
+    if (isExtra) {
+      setExtraIds(([first, ...rest]) => (rating === 1 ? [...rest, first] : rest));
+    } else {
+      onRateCard(currentCard.id, rating);
+    }
     setIsFlipped(false);
   };
 
@@ -38,21 +47,21 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
           <button
             type="button"
             onClick={() => {
-              onResetQueue();
+              setExtraIds(deck.map((c) => c.id));
               setIsFlipped(false);
             }}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[14px] font-semibold hover:opacity-90 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Ôn tập thêm một lượt</span>
+            <span>Luyện thêm một lượt (không đổi lịch ôn)</span>
           </button>
         </div>
       </div>
     );
   }
 
-  const goodDays = Math.max(1, Math.round(currentCard.interval * currentCard.ef));
-  const easyDays = Math.max(2, Math.round(currentCard.interval * currentCard.ef * 1.3));
+  const intervalLabel = (rating: SrsRating) =>
+    isExtra ? 'Luyện thêm' : `${scheduleCard(currentCard, rating, today).interval} ngày`;
 
   return (
     <div className="flex flex-col gap-6 items-center">
@@ -62,7 +71,9 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
             Ôn tập Lặp lại Ngắt quãng (SM-2)
           </h2>
           <span className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-            Thẻ đến hạn hôm nay: {dueCards.length} / {deck.length} thẻ
+            {isExtra
+              ? `Luyện thêm: còn ${extraIds.length} thẻ`
+              : `Thẻ đến hạn hôm nay: ${dueCards.length} / ${deck.length} thẻ`}
           </span>
         </div>
         <span className="font-mono text-[13px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
@@ -157,7 +168,7 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
           className="p-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex flex-col items-center cursor-pointer hover:opacity-90"
         >
           <span className="font-label text-[14px] font-semibold">Quên</span>
-          <span className="font-mono text-[12px] tabular-nums">&lt; 1 ngày</span>
+          <span className="font-mono text-[12px] tabular-nums">Gặp lại ngay</span>
         </button>
 
         <button
@@ -166,7 +177,7 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
           className="p-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex flex-col items-center cursor-pointer hover:opacity-90"
         >
           <span className="font-label text-[14px] font-semibold">Khó</span>
-          <span className="font-mono text-[12px] tabular-nums">1 ngày</span>
+          <span className="font-mono text-[12px] tabular-nums">{intervalLabel(2)}</span>
         </button>
 
         <button
@@ -175,7 +186,7 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
           className="p-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex flex-col items-center cursor-pointer hover:opacity-90"
         >
           <span className="font-label text-[14px] font-semibold">Tốt</span>
-          <span className="font-mono text-[12px] tabular-nums">{goodDays} ngày</span>
+          <span className="font-mono text-[12px] tabular-nums">{intervalLabel(3)}</span>
         </button>
 
         <button
@@ -184,7 +195,7 @@ export function SrsView({ deck, onRateCard, onResetQueue }: SrsViewProps) {
           className="p-3 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant bg-success text-on-success flex flex-col items-center cursor-pointer hover:opacity-90"
         >
           <span className="font-label text-[14px] font-semibold">Dễ</span>
-          <span className="font-mono text-[12px] tabular-nums">{easyDays} ngày</span>
+          <span className="font-mono text-[12px] tabular-nums">{intervalLabel(4)}</span>
         </button>
       </div>
     </div>

@@ -1,8 +1,10 @@
 import { RotateCcw, Send, Volume2 } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SCENARIOS } from '../data/laoPack';
 import type { ChatMessage, RoleplaySuggestion } from '../types/laolearn';
 import { speakLao } from '../utils/audio';
+import { revealDetail } from '../utils/scroll';
+import { findMatchingSuggestion } from '../utils/match';
 import { IllustratedMedia } from './IllustratedMedia';
 
 interface RoleplayViewProps {
@@ -33,7 +35,13 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
     { id: 'init', sender: 'bot', lao: scenario.botLao, vi: scenario.botVi },
   ]);
   const [inputValue, setInputValue] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const chatRef = useRef<HTMLElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight });
+  }, [messages]);
 
   useEffect(() => {
     const nextScenario = SCENARIOS.find((s) => s.id === activeScenarioId) ?? SCENARIOS[0];
@@ -45,7 +53,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
         vi: nextScenario.botVi,
       },
     ]);
-    setFeedback('');
+    setFeedback(null);
     setInputValue('');
   }, [activeScenarioId]);
 
@@ -56,7 +64,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
       { id: `u-${stamp}`, sender: 'user', lao: sg.lao, vi: sg.vi },
       { id: `b-${stamp}`, sender: 'bot', lao: sg.replyLao, vi: sg.replyVi },
     ]);
-    setFeedback(customFeedback ?? 'Phản hồi tự nhiên và đúng ngữ cảnh! +15 XP');
+    setFeedback({ ok: true, text: customFeedback ?? 'Phản hồi tự nhiên và đúng ngữ cảnh! +15 XP' });
     speakLao(sg.replyLao, 1.0);
     onPracticeTurn();
   };
@@ -66,33 +74,18 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
     const trimmed = inputValue.trim();
     if (!trimmed) return;
 
-    const lower = trimmed.toLowerCase();
-    const matched = scenario.suggestions.find(
-      (s) =>
-        trimmed.includes(s.lao.split(' ')[0]) ||
-        lower.includes('giảm') ||
-        lower.includes('lut') ||
-        lower.includes('ຫຼຸດ'),
-    );
-
-    if (matched) {
-      sendTurn(
-        {
-          lao: trimmed,
-          vi: 'Câu tự nhập của bạn',
-          replyLao: matched.replyLao,
-          replyVi: matched.replyVi,
-        },
-        'Từ vựng rất sát ngữ cảnh tình huống! +15 XP',
-      );
-    } else {
-      sendTurn({
-        lao: trimmed,
-        vi: 'Câu tự nhập của bạn',
-        replyLao: 'ດີຫຼາຍ! ສືບຕໍ່ເວົ້າເລີຍ',
-        replyVi: 'Rất tốt! Hãy tiếp tục luyện nói nhé.',
+    const matched = findMatchingSuggestion(trimmed, scenario.suggestions);
+    if (!matched) {
+      setFeedback({
+        ok: false,
+        text: 'Chưa khớp câu gợi ý nào. App chỉ so với các câu gợi ý bên trên, nên câu của bạn có thể vẫn đúng. Sửa lại rồi gửi thử nhé.',
       });
+      return;
     }
+    sendTurn(
+      { ...matched, lao: trimmed, vi: 'Câu tự nhập của bạn' },
+      `Khớp với câu gợi ý: ${matched.lao} (+15 XP)`,
+    );
     setInputValue('');
   };
 
@@ -105,7 +98,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
         vi: scenario.botVi,
       },
     ]);
-    setFeedback('');
+    setFeedback(null);
   };
 
   return (
@@ -153,7 +146,10 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
             <button
               key={sc.id}
               type="button"
-              onClick={() => setActiveScenarioId(sc.id)}
+              onClick={() => {
+                setActiveScenarioId(sc.id);
+                revealDetail(chatRef.current);
+              }}
               className={`p-3 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${
                 isActive
                   ? 'border-light-primary dark:border-dark-primary bg-light-primary-container/40 dark:bg-dark-primary-container/25'
@@ -180,7 +176,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
       </div>
 
       {/* Active Dialogue */}
-      <article className="lg:col-span-8 overflow-hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl flex flex-col">
+      <article ref={chatRef} className="lg:col-span-8 overflow-hidden bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl flex flex-col">
         <header className="relative h-40 sm:h-44 border-b border-light-outline-variant dark:border-dark-outline-variant">
           <IllustratedMedia
             src={scenario.image}
@@ -220,7 +216,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
         <div className="p-5 sm:p-6 flex flex-col gap-5">
 
         {/* Messages */}
-        <div className="flex flex-col gap-3 min-h-56 max-h-[26rem] overflow-y-auto pr-1">
+        <div ref={messagesRef} className="flex flex-col gap-3 min-h-56 max-h-[26rem] overflow-y-auto pr-1">
           {messages.map((msg) =>
             msg.sender === 'bot' ? (
               <div
@@ -288,7 +284,7 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Nhập tiếng Lào hoặc phiên âm (vd: ຫຼຸດໄດ້ບໍ່)..."
+              placeholder="Nhập bằng chữ Lào (vd: ຫຼຸດໄດ້ບໍ່)..."
               className="flex-1 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface px-4 py-2.5 font-body text-[14px] placeholder:text-light-on-surface-variant/70 dark:placeholder:text-dark-on-surface-variant/70"
             />
             <button
@@ -301,8 +297,15 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
           </form>
 
           {feedback && (
-            <p className="font-body text-[13px] font-medium text-success dark:text-emerald-400">
-              {feedback}
+            <p
+              role="status"
+              className={`font-body text-[13px] font-medium ${
+                feedback.ok
+                  ? 'text-success dark:text-emerald-400'
+                  : 'text-light-error dark:text-dark-error'
+              }`}
+            >
+              {feedback.text}
             </p>
           )}
         </div>

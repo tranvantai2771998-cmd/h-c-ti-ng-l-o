@@ -1,8 +1,9 @@
 import { CheckCircle2, Eye, EyeOff, Gauge, Volume2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { LESSONS } from '../data/laoPack';
 import type { CefrLevel, WordSegment } from '../types/laolearn';
 import { speakLao } from '../utils/audio';
+import { revealDetail } from '../utils/scroll';
 import { IllustratedMedia } from './IllustratedMedia';
 import { LaoMnemonicArt } from './LaoMnemonicArt';
 
@@ -48,6 +49,8 @@ export function LearnView({
   const [pictureGuessMode, setPictureGuessMode] = useState(false);
   const [revealedSentences, setRevealedSentences] = useState<Record<number, boolean>>({});
 
+  const lessonRef = useRef<HTMLElement | null>(null);
+
   const isQuizAlreadyCompleted = completedQuizzes.includes(activeLesson.id);
 
   useEffect(() => {
@@ -76,6 +79,12 @@ export function LearnView({
       return next;
     });
   };
+
+  // Trong dữ liệu đáp án đúng luôn đứng đầu, nên xoay thứ tự khác nhau theo từng bài
+  const quizShift = activeLesson.order * 2 + Math.floor(activeLesson.order / 3);
+  const quizOptions = activeLesson.quiz.options.map(
+    (_, idx, all) => all[(idx + quizShift) % all.length],
+  );
 
   const quizHintScene =
     activeLesson.id === 'l3' ? activeLesson.sentences[1] : activeLesson.sentences[0];
@@ -136,7 +145,10 @@ export function LearnView({
             <button
               key={lesson.id}
               type="button"
-              onClick={() => onSelectLesson(lesson.id)}
+              onClick={() => {
+                onSelectLesson(lesson.id);
+                revealDetail(lessonRef.current);
+              }}
               className={`group overflow-hidden rounded-xl border text-left flex flex-col cursor-pointer ${
                 isActive
                   ? 'border-light-primary dark:border-dark-primary bg-light-primary-container/35 dark:bg-dark-primary-container/20'
@@ -178,7 +190,7 @@ export function LearnView({
       </div>
 
       {/* Active Lesson Smart Reader */}
-      <article className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-5 sm:p-6 flex flex-col gap-5">
+      <article ref={lessonRef} className="bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-5 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-light-outline-variant dark:border-dark-outline-variant pb-5">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="font-label text-[12px] font-semibold text-light-primary dark:text-dark-primary">
@@ -399,7 +411,7 @@ export function LearnView({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            {activeLesson.quiz.options.map((opt, idx) => {
+            {quizOptions.map((opt, idx) => {
               const isSelected = selectedOptionIdx === idx;
               const isRight = opt.correct && (quizState === 'correct' || isQuizAlreadyCompleted);
               const isWrong = isSelected && !opt.correct;

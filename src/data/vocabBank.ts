@@ -189,7 +189,7 @@ export const VOCAB_BANK: VocabWord[] = [
     vi: 'Số 2 (Hai)',
     category: 'numbers',
     level: 'A0',
-    exampleLao: 'ຂ້ອຍມີສອງຄົນ.',
+    exampleLao: 'ພວກເຮົາມີສອງຄົນ.',
     exampleVi: 'Chúng tôi có hai người.',
     visualKey: 'word-number',
   },

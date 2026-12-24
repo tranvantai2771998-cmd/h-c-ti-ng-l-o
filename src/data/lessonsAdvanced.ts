@@ -195,6 +195,7 @@ export function buildAdvancedLessons({ cultural, reading }: MediaBundle): Lesson
           segments: [
             { text: 'ຂ້ອຍສະໜັບສະໜູນ', latin: 'khoy sanap-sanun', phoneticVi: 'khọi xạ-nắp-xạ-nủn', meaning: 'Tôi ủng hộ', visualKey: 'word-society', mnemonicTip: 'Từ trang trọng biểu thị sự đồng tình, hậu thuẫn.' },
             { text: 'ແຜນການນີ້', latin: 'phaen-kan ni', phoneticVi: 'phẻn-can nị', meaning: 'Kế hoạch này', visualKey: 'word-business', mnemonicTip: 'ແຜນການ = kế hoạch.' },
+            { text: 'ເພາະມັນ', latin: 'pho man', phoneticVi: 'phọ măn', meaning: 'Vì nó', visualKey: 'word-hello', mnemonicTip: 'ເພາະ (vì) + ມັນ (nó).' },
             { text: 'ແກ້ໄຂບັນຫາ', latin: 'kae-khai banha', phoneticVi: 'kẹ-khảy băn-hả', meaning: 'Giải quyết vấn đề', visualKey: 'word-business', mnemonicTip: 'Cụm động-danh từ cốt lõi trong công việc và nghị luận.' },
             { text: 'ໄດ້ໂດຍໄວ', latin: 'dai doi wai', phoneticVi: 'đạy đôi vay', meaning: 'Được nhanh chóng', visualKey: 'word-time', mnemonicTip: 'ໂດຍໄວ = một cách nhanh chóng, kịp thời.' },
           ],
@@ -229,6 +230,7 @@ export function buildAdvancedLessons({ cultural, reading }: MediaBundle): Lesson
           segments: [
             { text: 'ພວກເຮົາຕ້ອງວິເຄາະ', latin: 'phuak-hao tong wikho', phoneticVi: 'phuộc-hâu tọng vi-khọ', meaning: 'Chúng ta phải phân tích', visualKey: 'word-academic', mnemonicTip: 'ວິເຄາະ (phân tích) dùng nhiều trong kinh tế và học thuật.' },
             { text: 'ຄວາມສ່ຽງ', latin: 'khwam siang', phoneticVi: 'khoam xiềng', meaning: 'Rủi ro', visualKey: 'word-business', mnemonicTip: 'ສ່ຽງ = mạo hiểm, rủi ro.' },
+            { text: 'ແລະ', latin: 'lae', phoneticVi: 'lẹ', meaning: 'Và', visualKey: 'word-hello', mnemonicTip: 'Liên từ nối hai danh từ.' },
             { text: 'ງົບປະມານ', latin: 'ngop-paman', phoneticVi: 'ngốp-pạ-man', meaning: 'Ngân sách', visualKey: 'word-business', mnemonicTip: 'Từ chuyên ngành tài chính – kế hoạch.' },
             { text: 'ກ່ອນລົງນາມໃນສັນຍາ', latin: 'kon long-nam nai sanya', phoneticVi: 'còn lông-nam nay xẳn-nha', meaning: 'Trước khi ký kết hợp đồng', visualKey: 'word-business', mnemonicTip: 'ລົງນາມ là cách nói trang trọng của “ký tên” (thay cho ເຊັນ).' },
           ],
@@ -289,6 +291,7 @@ export function buildAdvancedLessons({ cultural, reading }: MediaBundle): Lesson
           sceneHint: 'Nghị luận C1: Câu phức nhượng bộ “ເຖິງແມ່ນ... ແຕ່...”',
           segments: [
             { text: 'ເຖິງແມ່ນຈະມີອຸປະສັກ', latin: 'thoeng-maen cha mi upasak', phoneticVi: 'thởng-mèn chạ mi u-pạ-xắc', meaning: 'Mặc dù sẽ có rào cản', visualKey: 'word-academic', mnemonicTip: 'Cặp liên từ nhượng bộ bậc C1: ເຖິງແມ່ນ... ແຕ່... (mặc dù... nhưng...).' },
+            { text: 'ແຕ່', latin: 'tae', phoneticVi: 'tè', meaning: 'Nhưng', visualKey: 'word-hello', mnemonicTip: 'Đi cặp với ເຖິງແມ່ນ: “mặc dù... nhưng...”.' },
             { text: 'ການເຊື່ອມໂຍງພາກພື້ນ', latin: 'kan sueam-nyong phak-phuen', phoneticVi: 'can xườm-nhông phạc-phựn', meaning: 'Hội nhập khu vực', visualKey: 'word-society', mnemonicTip: 'ເຊື່ອມໂຍງ (liên kết/hội nhập) + ພາກພື້ນ (khu vực).' },
             { text: 'ຍັງຮັກສາ', latin: 'nyang haksa', phoneticVi: 'nhăng hắc-xả', meaning: 'Vẫn duy trì', visualKey: 'word-academic', mnemonicTip: 'ຍັງ (vẫn) + ຮັກສາ (duy trì/giữ vững).' },
             { text: 'ສະຖຽນລະພາບໄວ້ໄດ້', latin: 'sathianlaphap wai dai', phoneticVi: 'xạ-thiển-lạ-phạp vạy đạy', meaning: 'Được sự ổn định', visualKey: 'word-academic', mnemonicTip: 'ສະຖຽນລະພາບ chỉ sự ổn định vĩ mô; ໄວ້ໄດ້ diễn tả duy trì thành công.' },
@@ -319,7 +322,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: reading.howAreYou,
       imageAlt: 'Hỏi thăm sức khỏe',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -332,7 +335,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.patuxai,
       imageAlt: 'Liên từ nối câu trình độ A2',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -345,7 +348,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.office,
       imageAlt: 'Kinh nghiệm làm việc thực tế',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -358,7 +361,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.scriptHeritage,
       imageAlt: 'Văn hóa truyền thống Lào',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -371,7 +374,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.patuxai,
       imageAlt: 'Bảo vệ môi trường xanh',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -384,7 +387,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.office,
       imageAlt: 'Trình bày quan điểm trong cuộc họp',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -397,7 +400,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.office,
       imageAlt: 'Phân tích kinh tế và thị trường',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -410,7 +413,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.office,
       imageAlt: 'Minh bạch trong quản trị và đàm phán',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -423,7 +426,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.office,
       imageAlt: 'Tối ưu hiệu quả công việc',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -436,7 +439,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.patuxai,
       imageAlt: 'Ổn định kinh tế xã hội vĩ mô',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -449,7 +452,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.scriptHeritage,
       imageAlt: 'Tư duy phân tích phản biện bậc C1',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
     {
@@ -462,7 +465,7 @@ export function buildAdvancedSrsCards({ cultural, reading }: MediaBundle): SrsCa
       image: cultural.patuxai,
       imageAlt: 'Cải cách cơ chế và chính sách',
       reps: 0,
-      interval: 1,
+      interval: 0,
       ef: 2.5,
     },
   ];

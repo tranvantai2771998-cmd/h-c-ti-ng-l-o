@@ -16,6 +16,7 @@ import {
 } from '../data/laoPack';
 import type { ConsonantClass, ScriptSubTab } from '../types/laolearn';
 import { speakLao } from '../utils/audio';
+import { revealDetail } from '../utils/scroll';
 import { IllustratedMedia } from './IllustratedMedia';
 import { LaoMnemonicArt } from './LaoMnemonicArt';
 
@@ -75,6 +76,7 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
     };
   });
 
+  const detailRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
   const hasStrokesRef = useRef(false);
@@ -109,9 +111,11 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
     const canvas = canvasRef.current;
     if (!canvas) return { x: 0, y: 0 };
     const rect = canvas.getBoundingClientRect();
+    // Khung có thể đổi cỡ sau khi tạo (xoay điện thoại), nên quy đổi về tọa độ vẽ
+    const dpr = canvas.getContext('2d')?.getTransform().a || 1;
     return {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+      x: ((e.clientX - rect.left) * canvas.width) / dpr / rect.width,
+      y: ((e.clientY - rect.top) * canvas.height) / dpr / rect.height,
     };
   };
 
@@ -176,6 +180,7 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
       isMasterable: true,
     });
     clearCanvas();
+    revealDetail(detailRef.current);
     speakLao(item.name, 1.0);
   };
 
@@ -198,6 +203,7 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
       isMasterable: false,
     });
     clearCanvas();
+    revealDetail(detailRef.current);
     speakLao(v.example, 1.0);
   };
 
@@ -215,6 +221,7 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
       isMasterable: false,
     });
     clearCanvas();
+    revealDetail(detailRef.current);
     speakLao(t.sample, 1.0);
   };
 
@@ -608,7 +615,7 @@ export function ScriptView({ masteredChars, darkMode, onToggleMastered }: Script
         </div>
 
         {/* Right Sticky Picture-Book Reading Card + HTML5 Canvas Handwriting Pad */}
-        <aside className="lg:col-span-5 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-5 flex flex-col gap-5 lg:sticky lg:top-20">
+        <aside ref={detailRef} className="lg:col-span-5 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-xl p-5 flex flex-col gap-5 lg:sticky lg:top-20">
           {/* Picture-Book Association Flashcard */}
           <div className="flex flex-col gap-3.5">
             <div className="flex items-start justify-between gap-3">
