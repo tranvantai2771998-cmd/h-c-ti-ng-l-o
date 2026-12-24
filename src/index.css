@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+
+  --color-light-primary: #0037b0;
+  --color-light-on-primary: #ffffff;
+  --color-light-primary-container: #dce1ff;
+  --color-light-on-primary-container: #001551;
+  --color-light-secondary: #9b4500;
+  --color-light-on-secondary: #ffffff;
+  --color-light-secondary-container: #ffdbca;
+  --color-light-on-secondary-container: #331200;
+  --color-light-tertiary: #7f2500;
+  --color-light-on-tertiary: #ffffff;
+  --color-light-tertiary-container: #ffdbcf;
+  --color-light-on-tertiary-container: #390c00;
+  --color-light-error: #ba1a1a;
+  --color-light-on-error: #ffffff;
+  --color-light-error-container: #ffdad6;
+  --color-light-on-error-container: #410002;
+  --color-light-surface: #faf8ff;
+  --color-light-surface-container-lowest: #ffffff;
+  --color-light-surface-container-low: #f3f2fe;
+  --color-light-surface-container: #ededf9;
+  --color-light-surface-container-high: #e8e7f3;
+  --color-light-on-surface: #1a1b23;
+  --color-light-on-surface-variant: #434655;
+  --color-light-outline: #747686;
+  --color-light-outline-variant: #c4c5d7;
+
+  --color-dark-primary: #b7c4ff;
+  --color-dark-on-primary: #002682;
+  --color-dark-primary-container: #1d4ed8;
+  --color-dark-on-primary-container: #dce1ff;
+  --color-dark-secondary: #ffb68e;
+  --color-dark-on-secondary: #532200;
+  --color-dark-secondary-container: #763300;
+  --color-dark-on-secondary-container: #ffdbca;
+  --color-dark-tertiary: #ffb59c;
+  --color-dark-on-tertiary: #5c1900;
+  --color-dark-tertiary-container: #832700;
+  --color-dark-on-tertiary-container: #ffdbcf;
+  --color-dark-error: #ffb4ab;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000a;
+  --color-dark-on-error-container: #ffdad6;
+  --color-dark-surface: #11131b;
+  --color-dark-surface-container-lowest: #0c0e16;
+  --color-dark-surface-container-low: #1a1b23;
+  --color-dark-surface-container: #1e1f27;
+  --color-dark-surface-container-high: #282932;
+  --color-dark-on-surface: #e2e1ed;
+  --color-dark-on-surface-variant: #c4c5d7;
+  --color-dark-outline: #8e90a0;
+  --color-dark-outline-variant: #434655;
+
+  --font-display: "Lexend", sans-serif;
+  --font-headline: "Lexend", sans-serif;
+  --font-title: "Lexend", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-lao: "Noto Sans Lao", sans-serif;
+
+  --text-display-lg: 2.25rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--letter-spacing: -0.03em;
+
+  --text-headline-lg: 1.5rem;
+  --text-headline-lg--line-height: 2rem;
+  --text-headline-lg--letter-spacing: -0.012em;
+
+  --text-headline-md: 1.25rem;
+  --text-headline-md--line-height: 1.75rem;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.375rem;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+
+  --text-mono-md: 0.8125rem;
+  --text-mono-md--line-height: 1.25rem;
+
+  --text-lao-display: 3rem;
+  --text-lao-display--line-height: 4.25rem;
+
+  --text-lao-display-mobile: 2rem;
+  --text-lao-display-mobile--line-height: 3rem;
+
+  --text-lao-lg: 1.75rem;
+  --text-lao-lg--line-height: 2.75rem;
+
+  --text-lao-md: 1.375rem;
+  --text-lao-md--line-height: 2.25rem;
+
+  --text-lao-sm: 1.125rem;
+  --text-lao-sm--line-height: 1.75rem;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  --radius-sm: 4px;
+  --radius-DEFAULT: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --ease-state: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: var(--color-dark-surface);
+    color: var(--color-dark-on-surface);
+  }
+
+  button,
+  [role="button"],
+  a {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-state);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: 2px;
+  }
+
+  html.dark button:focus-visible,
+  html.dark a:focus-visible,
+  html.dark input:focus-visible,
+  html.dark [role="button"]:focus-visible {
+    outline-color: var(--color-dark-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.canvas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(116, 118, 134, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(116, 118, 134, 0.14) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+html.dark .canvas-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(142, 144, 160, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(142, 144, 160, 0.14) 1px, transparent 1px);
+}

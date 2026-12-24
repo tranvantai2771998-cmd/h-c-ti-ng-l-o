@@ -1,0 +1,6 @@
+{
+  "name": "LaoLearn — Học Tiếng Lào (ພາສາລາວ)",
+  "description": "Ứng dụng học tiếng Lào cho người Việt với lộ trình tương tác, bảng chữ cái và tập viết tay, thẻ ôn tập SM-2, hội thoại tình huống và theo dõi tiến độ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

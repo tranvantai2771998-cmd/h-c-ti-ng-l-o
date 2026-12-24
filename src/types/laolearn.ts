@@ -1,0 +1,162 @@
+export type NavTab = 'learn' | 'vocab' | 'script' | 'srs' | 'roleplay' | 'progress';
+export type ScriptSubTab = 'consonants' | 'compounds' | 'vowels' | 'tones';
+export type ConsonantClass = 'high' | 'mid' | 'low';
+export type CefrLevel = 'A0' | 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
+export type VocabCategory =
+  | 'greetings'
+  | 'numbers'
+  | 'food'
+  | 'shopping'
+  | 'family'
+  | 'nature'
+  | 'travel'
+  | 'time'
+  | 'health'
+  | 'society'
+  | 'business'
+  | 'academic';
+
+export interface VocabWord {
+  id: string;
+  lao: string;
+  latin: string;
+  phoneticVi: string;
+  vi: string;
+  category: VocabCategory;
+  level: CefrLevel;
+  exampleLao: string;
+  exampleVi: string;
+  visualKey: string;
+  image?: string;
+}
+
+export interface ConsonantItem {
+  id: string;
+  char: string;
+  name: string;
+  meaning: string;
+  cls: ConsonantClass;
+  sound: string;
+  vi: string;
+  mnemonicTip: string;
+  mnemonicImage?: string;
+}
+
+export interface VowelItem {
+  id: string;
+  char: string;
+  latin: string;
+  length: 'ngắn' | 'dài' | 'đôi';
+  example: string;
+  exampleMeaning: string;
+  visualKey?: string;
+  mnemonicTip?: string;
+}
+
+export interface ToneMarkItem {
+  id: string;
+  mark: string;
+  sample: string;
+  name: string;
+  laoName: string;
+  effect: string;
+}
+
+export interface WordSegment {
+  text: string;
+  latin: string;
+  phoneticVi: string;
+  meaning: string;
+  visualKey?: string;
+  mnemonicTip?: string;
+}
+
+export interface LessonSentence {
+  lao: string;
+  vi: string;
+  sceneImage: string;
+  sceneAlt: string;
+  sceneHint: string;
+  segments: WordSegment[];
+}
+
+export interface LessonQuizOption {
+  text: string;
+  correct: boolean;
+}
+
+export interface LessonItem {
+  id: string;
+  order: number;
+  level: CefrLevel;
+  titleVi: string;
+  titleLao: string;
+  image: string;
+  imageAlt: string;
+  culturalNote: string;
+  sentences: LessonSentence[];
+  quiz: {
+    q: string;
+    options: LessonQuizOption[];
+  };
+}
+
+export interface SrsCard {
+  id: string;
+  kind: 'Từ vựng' | 'Chữ cái' | 'Mẫu câu';
+  level?: CefrLevel;
+  front: string;
+  vi: string;
+  phonetic: string;
+  image?: string;
+  imageAlt?: string;
+  reps: number;
+  interval: number;
+  ef: number;
+  reviewedToday?: boolean;
+}
+
+export interface RoleplaySuggestion {
+  lao: string;
+  vi: string;
+  replyLao: string;
+  replyVi: string;
+}
+
+export interface RoleplayScenario {
+  id: string;
+  level: CefrLevel;
+  title: string;
+  sub: string;
+  context: string;
+  image: string;
+  imageAlt: string;
+  botLao: string;
+  botVi: string;
+  suggestions: RoleplaySuggestion[];
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'bot' | 'user';
+  lao: string;
+  vi: string;
+}
+
+export interface DailyReviewPoint {
+  day: string;
+  count: number;
+}
+
+export interface PersistedProgress {
+  xp: number;
+  streak: number;
+  masteredChars: string[];
+  completedQuizzes: string[];
+  srsDeck: SrsCard[];
+  dailyReviews: DailyReviewPoint[];
+  wordsLearned: number;
+  showRoman: boolean;
+  darkMode: boolean;
+  activeLessonId: string;
+}
