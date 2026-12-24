@@ -117,7 +117,7 @@ export const CONSONANTS: ConsonantItem[] = [
     sound: 'k (không bật hơi)',
     vi: 'co',
     mnemonicImage: MNEMONIC_MEDIA.chicken,
-    mnemonicTip: 'Đỉnh nhọn phía trên giống mỏ con gà đang mổ thóc — nhớ “Co Cày = Con gà”.',
+    mnemonicTip: 'Đỉnh nhọn phía trên giống mỏ con gà đang mổ thóc — nhớ “Co Cay = Con gà”.',
   },
   {
     id: 'cho-chok',
