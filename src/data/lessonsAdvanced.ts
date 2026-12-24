@@ -476,6 +476,7 @@ export function buildAdvancedScenarios({ cultural, reading }: MediaBundle): Role
     {
       id: 'clinic',
       level: 'A2',
+      topic: 'health',
       title: 'Khám bệnh tại phòng khám',
       sub: 'Sức khỏe & Đời sống · A2',
       context: 'Bạn đang mô tả triệu chứng sốt và đau họng với bác sĩ ở Viêng Chăn.',
@@ -511,6 +512,7 @@ export function buildAdvancedScenarios({ cultural, reading }: MediaBundle): Role
     {
       id: 'interview',
       level: 'B1',
+      topic: 'work',
       title: 'Phỏng vấn việc làm',
       sub: 'Sự nghiệp & Kỹ năng · B1',
       context: 'Bạn đang trả lời nhà tuyển dụng về kinh nghiệm và lý do ứng tuyển tại Lào.',
@@ -546,6 +548,7 @@ export function buildAdvancedScenarios({ cultural, reading }: MediaBundle): Role
     {
       id: 'negotiation',
       level: 'B2',
+      topic: 'work',
       title: 'Đàm phán hợp đồng',
       sub: 'Thương mại & Doanh nghiệp · B2',
       context: 'Bạn trao đổi điều khoản thanh toán, ngân sách và tiến độ với đối tác Lào.',
@@ -581,6 +584,7 @@ export function buildAdvancedScenarios({ cultural, reading }: MediaBundle): Role
     {
       id: 'conference',
       level: 'C1',
+      topic: 'work',
       title: 'Diễn đàn Hợp tác Quốc tế',
       sub: 'Chính sách & Ngoại giao · C1',
       context: 'Bạn phát biểu tham luận về chuyển đổi số và phát triển bền vững tại hội nghị Việt – Lào.',

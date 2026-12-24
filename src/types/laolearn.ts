@@ -129,19 +129,36 @@ export interface RoleplaySuggestion {
   replyVi: string;
 }
 
+export type DialogueTopic =
+  | 'greeting'
+  | 'food'
+  | 'shopping'
+  | 'travel'
+  | 'appointment'
+  | 'work'
+  | 'home'
+  | 'health'
+  | 'problem';
+
 export interface RoleplayScenario {
   id: string;
   level: CefrLevel;
+  topic: DialogueTopic;
   title: string;
   sub: string;
   context: string;
-  image: string;
-  imageAlt: string;
+  /** Ảnh bìa; đoạn không có ảnh thì dùng `cover`. */
+  image?: string;
+  imageAlt?: string;
+  /** Bìa ghép từ hình trong public/emoji: người đối thoại, rồi tới vật minh họa. */
+  cover?: string[];
   botLao: string;
   botPhoneticVi: string;
   botScene: string[];
   botVi: string;
   suggestions: RoleplaySuggestion[];
+  /** Các lượt trả lời tiếp theo, nếu đoạn hội thoại dài hơn một lượt. */
+  nextTurns?: RoleplaySuggestion[];
 }
 
 export interface VoiceClip {
