@@ -1,13 +1,17 @@
-import { RotateCcw, Send, Volume2 } from 'lucide-react';
+import { Mic, Play, RotateCcw, Send, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { SCENARIOS } from '../data/laoPack';
-import type { ChatMessage, RoleplaySuggestion } from '../types/laolearn';
+import { closeMic } from '../speech/recorder';
+import type { ChatMessage, RoleplayScenario, RoleplaySuggestion, VoiceClip } from '../types/laolearn';
 import { speakLao } from '../utils/audio';
 import { revealDetail } from '../utils/scroll';
 import { findMatchingSuggestion } from '../utils/match';
+import { DialogueScene } from './DialogueScene';
 import { IllustratedMedia } from './IllustratedMedia';
+import { VoicePractice } from './VoicePractice';
 
 interface RoleplayViewProps {
+  showRoman: boolean;
   onPracticeTurn: () => void;
 }
 
@@ -20,7 +24,22 @@ const LEVEL_BANDS: Array<{ id: LevelBand; label: string }> = [
   { id: 'advanced', label: 'B2–C1' },
 ];
 
-export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
+function openingMessage(scenario: RoleplayScenario): ChatMessage {
+  return {
+    id: `${scenario.id}-${Date.now()}`,
+    sender: 'bot',
+    lao: scenario.botLao,
+    phoneticVi: scenario.botPhoneticVi,
+    vi: scenario.botVi,
+    scene: scenario.botScene,
+  };
+}
+
+function playClip(clip: VoiceClip): void {
+  void new Audio(clip.url).play();
+}
+
+export function RoleplayView({ showRoman, onPracticeTurn }: RoleplayViewProps) {
   const [levelBand, setLevelBand] = useState<LevelBand>('all');
   const [activeScenarioId, setActiveScenarioId] = useState(SCENARIOS[0].id);
   const visibleScenarios = SCENARIOS.filter((s) => {
@@ -31,9 +50,8 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
   });
   const scenario = SCENARIOS.find((s) => s.id === activeScenarioId) ?? SCENARIOS[0];
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: 'init', sender: 'bot', lao: scenario.botLao, vi: scenario.botVi },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [openingMessage(scenario)]);
+  const [practicedLao, setPracticedLao] = useState<string | null>(null);
   const [inputValue, setInputValue] = useState('');
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const chatRef = useRef<HTMLElement | null>(null);
@@ -45,27 +63,43 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
 
   useEffect(() => {
     const nextScenario = SCENARIOS.find((s) => s.id === activeScenarioId) ?? SCENARIOS[0];
-    setMessages([
-      {
-        id: `${nextScenario.id}-init`,
-        sender: 'bot',
-        lao: nextScenario.botLao,
-        vi: nextScenario.botVi,
-      },
-    ]);
+    setMessages([openingMessage(nextScenario)]);
+    setPracticedLao(null);
     setFeedback(null);
     setInputValue('');
   }, [activeScenarioId]);
 
-  const sendTurn = (sg: RoleplaySuggestion, customFeedback?: string) => {
+  // Trả micro lại cho máy khi rời phần hội thoại
+  useEffect(() => closeMic, []);
+
+  const sendTurn = (
+    sg: RoleplaySuggestion,
+    { feedback: customFeedback, clip }: { feedback?: string; clip?: VoiceClip } = {},
+  ) => {
     const stamp = Date.now();
     setMessages((prev) => [
       ...prev,
-      { id: `u-${stamp}`, sender: 'user', lao: sg.lao, vi: sg.vi },
-      { id: `b-${stamp}`, sender: 'bot', lao: sg.replyLao, vi: sg.replyVi },
+      {
+        id: `u-${stamp}`,
+        sender: 'user',
+        lao: sg.lao,
+        phoneticVi: sg.phoneticVi,
+        vi: sg.vi,
+        scene: sg.scene,
+        clip,
+      },
+      {
+        id: `b-${stamp}`,
+        sender: 'bot',
+        lao: sg.replyLao,
+        phoneticVi: sg.replyPhoneticVi,
+        vi: sg.replyVi,
+        scene: sg.replyScene,
+      },
     ]);
     setFeedback({ ok: true, text: customFeedback ?? 'Phản hồi tự nhiên và đúng ngữ cảnh! +15 XP' });
-    speakLao(sg.replyLao, 1.0);
+    setPracticedLao(null);
+    void speakLao(sg.replyLao, 1.0);
     onPracticeTurn();
   };
 
@@ -83,21 +117,15 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
       return;
     }
     sendTurn(
-      { ...matched, lao: trimmed, vi: 'Câu tự nhập của bạn' },
-      `Khớp với câu gợi ý: ${matched.lao} (+15 XP)`,
+      { ...matched, lao: trimmed, phoneticVi: '', vi: 'Câu tự nhập của bạn' },
+      { feedback: `Khớp với câu gợi ý: ${matched.lao} (+15 XP)` },
     );
     setInputValue('');
   };
 
   const handleResetChat = () => {
-    setMessages([
-      {
-        id: `${scenario.id}-reset-${Date.now()}`,
-        sender: 'bot',
-        lao: scenario.botLao,
-        vi: scenario.botVi,
-      },
-    ]);
+    setMessages([openingMessage(scenario)]);
+    setPracticedLao(null);
     setFeedback(null);
   };
 
@@ -216,67 +244,124 @@ export function RoleplayView({ onPracticeTurn }: RoleplayViewProps) {
         <div className="p-5 sm:p-6 flex flex-col gap-5">
 
         {/* Messages */}
-        <div ref={messagesRef} className="flex flex-col gap-3 min-h-56 max-h-[26rem] overflow-y-auto pr-1">
-          {messages.map((msg) =>
-            msg.sender === 'bot' ? (
+        <div ref={messagesRef} className="flex flex-col gap-3 min-h-56 max-h-[36rem] overflow-y-auto pr-1">
+          {messages.map((msg) => {
+            const isBot = msg.sender === 'bot';
+            const { clip } = msg;
+            return (
               <div
                 key={msg.id}
-                className="self-start max-w-md p-4 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-1.5"
+                className={`w-full max-w-sm shrink-0 overflow-hidden rounded-xl ${
+                  isBot
+                    ? 'self-start bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant'
+                    : 'self-end bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
+                }`}
               >
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-label text-[12px] font-semibold text-light-primary dark:text-dark-primary">
-                    Người bản xứ
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => speakLao(msg.lao, 1.0)}
-                    aria-label="Nghe câu tiếng Lào"
-                    className="text-light-primary dark:text-dark-primary hover:opacity-80 cursor-pointer"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                <DialogueScene
+                  scene={msg.scene}
+                  alt={`${isBot ? 'Người Lào' : 'Bạn'}: ${msg.vi}`}
+                  speaker={msg.sender}
+                  className="h-28"
+                />
+                <div className="p-4 flex flex-col gap-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      className={`font-label text-[12px] font-semibold ${
+                        isBot ? 'text-light-primary dark:text-dark-primary' : 'opacity-90'
+                      }`}
+                    >
+                      {isBot ? 'Người Lào' : 'Bạn'}
+                      {clip?.score !== undefined && ` · giống ${clip.score}%`}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      {clip && (
+                        <button
+                          type="button"
+                          onClick={() => playClip(clip)}
+                          className="inline-flex items-center gap-1 font-label text-[12px] font-semibold hover:opacity-80 cursor-pointer"
+                        >
+                          <Play className="w-4 h-4" aria-hidden="true" />
+                          Giọng tôi
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void speakLao(msg.lao, 1.0)}
+                        aria-label="Nghe câu tiếng Lào"
+                        className="hover:opacity-80 cursor-pointer"
+                      >
+                        <Volume2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="font-lao text-[22px] leading-snug">{msg.lao}</p>
+                  {showRoman && msg.phoneticVi && (
+                    <p className="font-body text-[15px] font-medium italic">{msg.phoneticVi}</p>
+                  )}
+                  <p className="font-body text-[14px] opacity-85">{msg.vi}</p>
                 </div>
-                <p className="font-lao text-[22px] leading-snug text-light-on-surface dark:text-dark-on-surface">
-                  {msg.lao}
-                </p>
-                <p className="font-body text-[14px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {msg.vi}
-                </p>
               </div>
-            ) : (
-              <div
-                key={msg.id}
-                className="self-end max-w-md p-4 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex flex-col gap-1"
-              >
-                <p className="font-lao text-[22px] leading-snug">{msg.lao}</p>
-                <p className="font-body text-[12px] opacity-90">{msg.vi}</p>
-              </div>
-            ),
-          )}
+            );
+          })}
         </div>
 
         {/* Reply Suggestions & Free Text Input */}
         <div className="pt-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
           <span className="font-label text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant">
-            Chọn câu trả lời gợi ý (hoặc tự nhập để kiểm tra):
+            Chọn một câu để nghe mẫu, thu âm và trả lời (hoặc tự nhập bên dưới):
           </span>
 
-          <div className="flex flex-wrap gap-2">
-            {scenario.suggestions.map((sg) => (
-              <button
-                key={sg.lao}
-                type="button"
-                onClick={() => sendTurn(sg)}
-                className="px-3.5 py-2 rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container hover:border-light-primary dark:hover:border-dark-primary text-left cursor-pointer"
-              >
-                <span className="font-lao text-[17px] text-light-on-surface dark:text-dark-on-surface block">
-                  {sg.lao}
-                </span>
-                <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {sg.vi}
-                </span>
-              </button>
-            ))}
+          <div className="flex flex-col gap-3">
+            {scenario.suggestions.map((sg) => {
+              const isPracticed = practicedLao === sg.lao;
+              return (
+                <div
+                  key={sg.lao}
+                  className={`overflow-hidden rounded-xl border bg-light-surface-container-low dark:bg-dark-surface-container ${
+                    isPracticed
+                      ? 'border-light-primary dark:border-dark-primary'
+                      : 'border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPracticedLao(isPracticed ? null : sg.lao)}
+                    aria-expanded={isPracticed}
+                    className="w-full flex items-stretch text-left cursor-pointer"
+                  >
+                    <DialogueScene
+                      scene={sg.scene}
+                      alt={sg.vi}
+                      speaker="user"
+                      compact
+                      className="w-28 sm:w-40 min-h-24 shrink-0"
+                    />
+                    <span className="flex-1 min-w-0 p-3 flex flex-col gap-0.5">
+                      <span className="font-lao text-[19px] leading-snug text-light-on-surface dark:text-dark-on-surface">
+                        {sg.lao}
+                      </span>
+                      {showRoman && (
+                        <span className="font-body text-[14px] font-medium italic text-light-primary dark:text-dark-primary">
+                          {sg.phoneticVi}
+                        </span>
+                      )}
+                      <span className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                        {sg.vi}
+                      </span>
+                    </span>
+                    <Mic
+                      className="w-5 h-5 shrink-0 self-center mr-3 text-light-primary dark:text-dark-primary"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isPracticed && (
+                    <div className="px-4 pb-4">
+                      <VoicePractice lao={sg.lao} onSend={(clip) => sendTurn(sg, { clip })} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">

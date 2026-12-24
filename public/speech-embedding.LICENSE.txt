@@ -1,0 +1,4 @@
+speech-embedding.bin: trọng số mạng speech_embedding của Google, lấy từ dự án
+openWakeWord (https://github.com/dscripka/openWakeWord), giấy phép
+CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/).
+Đã đổi định dạng sang số thực 16 bit. Chỉ dùng cho mục đích phi thương mại.

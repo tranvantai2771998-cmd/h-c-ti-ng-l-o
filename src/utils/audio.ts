@@ -1,4 +1,5 @@
 const VOICE_WAIT_MS = 2000;
+const SPEAK_TIMEOUT_MS = 25_000;
 
 /** Phát ra khi người học bấm nghe mà trình duyệt không có giọng tiếng Lào. */
 export const NO_LAO_VOICE_EVENT = 'laolearn:no-lao-voice';
@@ -25,18 +26,39 @@ function waitForLaoVoice(): Promise<SpeechSynthesisVoice | undefined> {
   });
 }
 
-export async function speakLao(text: string, rate = 1.0): Promise<void> {
+export function hasLaoVoice(): Promise<boolean> {
+  if (!('speechSynthesis' in window)) return Promise.resolve(false);
+  return waitForLaoVoice().then(Boolean);
+}
+
+export function stopSpeaking(): void {
+  latestRequest += 1;
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/** Đọc một câu; trả về true khi đã đọc trọn câu, false khi không có giọng, lỗi hoặc bị ngắt. */
+export async function speakLao(text: string, rate = 1.0): Promise<boolean> {
   const request = ++latestRequest;
   const voice = 'speechSynthesis' in window ? await waitForLaoVoice() : undefined;
-  if (request !== latestRequest) return;
+  if (request !== latestRequest) return false;
   if (!voice) {
     window.dispatchEvent(new Event(NO_LAO_VOICE_EVENT));
-    return;
+    return false;
   }
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   utter.voice = voice;
   utter.lang = voice.lang;
   utter.rate = rate;
-  window.speechSynthesis.speak(utter);
+  return new Promise((resolve) => {
+    // Có trình duyệt không báo kết thúc, nên luôn có giới hạn thời gian
+    const timer = window.setTimeout(() => resolve(false), SPEAK_TIMEOUT_MS);
+    const finish = (completed: boolean) => {
+      window.clearTimeout(timer);
+      resolve(completed && request === latestRequest);
+    };
+    utter.onend = () => finish(true);
+    utter.onerror = () => finish(false);
+    window.speechSynthesis.speak(utter);
+  });
 }
