@@ -6,6 +6,7 @@ import type {
   ToneMarkItem,
   VowelItem,
 } from '../types/laolearn';
+import { DIALOGUE_SCENARIOS } from './dialogues';
 import {
   buildAdvancedLessons,
   buildAdvancedScenarios,
@@ -933,6 +934,7 @@ export const SCENARIOS: RoleplayScenario[] = [
   {
     id: 'market',
     level: 'A1',
+    topic: 'shopping',
     title: 'Đi chợ / Mặc cả',
     sub: 'Chợ Sáng Viêng Chăn · A1',
     context: 'Bạn đang hỏi giá mua xoài tại chợ Sáng (Viêng Chăn).',
@@ -968,6 +970,7 @@ export const SCENARIOS: RoleplayScenario[] = [
   {
     id: 'greet',
     level: 'A0',
+    topic: 'greeting',
     title: 'Chào hỏi lần đầu',
     sub: 'Giao tiếp cơ bản · A0',
     context: 'Gặp gỡ đồng nghiệp người Lào tại văn phòng.',
@@ -993,6 +996,7 @@ export const SCENARIOS: RoleplayScenario[] = [
   {
     id: 'food',
     level: 'A1',
+    topic: 'food',
     title: 'Gọi món ăn',
     sub: 'Nhà hàng địa phương · A1',
     context: 'Gọi món đặc sản Lào và dặn độ cay.',
@@ -1018,6 +1022,7 @@ export const SCENARIOS: RoleplayScenario[] = [
   {
     id: 'direction',
     level: 'A1',
+    topic: 'travel',
     title: 'Hỏi đường',
     sub: 'Di chuyển trong phố · A1',
     context: 'Hỏi đường tới Khải Hoàn Môn Patuxai.',
@@ -1043,6 +1048,7 @@ export const SCENARIOS: RoleplayScenario[] = [
   {
     id: 'work',
     level: 'A1',
+    topic: 'work',
     title: 'Giao tiếp công việc',
     sub: 'Họp & Dự án · A1',
     context: 'Xác nhận lịch họp với đối tác Lào.',
@@ -1065,6 +1071,7 @@ export const SCENARIOS: RoleplayScenario[] = [
       },
     ],
   },
+  ...DIALOGUE_SCENARIOS,
   ...buildAdvancedScenarios({ cultural: CULTURAL_MEDIA, reading: READING_SCENE_MEDIA }),
 ];
 
