@@ -15,7 +15,8 @@ import { stopSpeaking } from '../utils/audio';
 import { dialogueTurns, NO_REPS, speakTurn, TARGET_REPS } from '../utils/dialogue';
 import { revealDetail } from '../utils/scroll';
 import { findMatchingSuggestion } from '../utils/match';
-import { DialogueScene } from './DialogueScene';
+import { emojiUrl } from '../utils/emoji';
+import { DialogueStage } from './DialogueStage';
 import { IllustratedMedia } from './IllustratedMedia';
 import { ListenStep } from './ListenStep';
 import { OptionGroup } from './OptionGroup';
@@ -41,6 +42,7 @@ const LEVEL_BANDS: Array<{ id: LevelBand; label: string }> = [
 const TOPICS: Array<{ id: DialogueTopic | 'all'; label: string }> = [
   { id: 'all', label: 'Mọi chủ đề' },
   { id: 'greeting', label: 'Chào hỏi' },
+  { id: 'daily', label: 'Hỏi hằng ngày' },
   { id: 'food', label: 'Ăn uống' },
   { id: 'shopping', label: 'Mua bán' },
   { id: 'travel', label: 'Đi lại' },
@@ -83,6 +85,7 @@ function openingMessage(scenario: RoleplayScenario): ChatMessage {
     phoneticVi: scenario.botPhoneticVi,
     vi: scenario.botVi,
     scene: scenario.botScene,
+    action: scenario.botAction,
   };
 }
 
@@ -107,13 +110,11 @@ function ScenarioReps({ reps }: { reps: DialogueReps }) {
 function ScenarioCover({ scenario, className }: { scenario: RoleplayScenario; className: string }) {
   if (scenario.cover) {
     return (
-      <DialogueScene
-        scene={scenario.cover}
-        alt={scenario.title}
-        speaker="bot"
-        compact
-        className={className}
-      />
+      <div
+        className={`flex items-center justify-center bg-gradient-to-br from-[#fff1d6] to-[#ffd9b8] ${className}`}
+      >
+        <img src={emojiUrl(scenario.cover)} alt="" className="w-9 h-9" />
+      </div>
     );
   }
   return (
@@ -219,6 +220,7 @@ export function RoleplayView({
         phoneticVi: sg.phoneticVi,
         vi: sg.vi,
         scene: sg.scene,
+        action: sg.action,
         clip,
       },
       {
@@ -228,6 +230,7 @@ export function RoleplayView({
         phoneticVi: sg.replyPhoneticVi,
         vi: sg.replyVi,
         scene: sg.replyScene,
+        action: sg.replyAction,
       },
     ]);
     setFeedback({ ok: true, text: customFeedback ?? 'Phản hồi tự nhiên và đúng ngữ cảnh! +15 XP' });
@@ -464,11 +467,10 @@ export function RoleplayView({
                         : 'self-end bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary'
                     }`}
                   >
-                    <DialogueScene
-                      scene={msg.scene}
-                      alt={`${isBot ? 'Người Lào' : 'Bạn'}: ${msg.vi}`}
-                      speaker={msg.sender}
-                      className="h-28"
+                    <DialogueStage
+                      setting={scenario.setting}
+                      partner={scenario.botScene[0]}
+                      turn={{ ...msg, speaker: msg.sender }}
                     />
                     <div className="p-4 flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-3">
@@ -584,12 +586,11 @@ export function RoleplayView({
                             aria-expanded={isPracticed}
                             className="w-full flex items-stretch text-left cursor-pointer"
                           >
-                            <DialogueScene
-                              scene={sg.scene}
-                              alt={sg.vi}
-                              speaker="user"
-                              compact
-                              className="w-28 sm:w-40 min-h-24 shrink-0"
+                            <DialogueStage
+                              setting={scenario.setting}
+                              partner={scenario.botScene[0]}
+                              turn={{ ...sg, speaker: 'user' }}
+                              className="max-w-36 sm:max-w-52 self-center shrink-0"
                             />
                             <span className="flex-1 min-w-0 p-3 flex flex-col gap-0.5">
                               <span className="font-lao text-[19px] leading-snug text-light-on-surface dark:text-dark-on-surface">

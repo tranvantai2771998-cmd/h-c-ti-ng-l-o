@@ -180,3 +180,44 @@ html.dark .canvas-grid-bg {
     linear-gradient(to right, rgba(142, 144, 160, 0.14) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(142, 144, 160, 0.14) 1px, transparent 1px);
 }
+
+/* Nhân vật trong cảnh hội thoại cử động nhẹ theo hành động */
+@keyframes figure-wave {
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes figure-offer {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes figure-tap {
+  50% {
+    transform: translateY(2.5px);
+  }
+}
+
+@keyframes figure-mouth {
+  50% {
+    ry: 1.5px;
+  }
+}
+
+.figure-wave {
+  animation: figure-wave 0.8s ease-in-out infinite;
+}
+
+.figure-offer {
+  animation: figure-offer 1.6s ease-in-out infinite;
+}
+
+.figure-tap {
+  animation: figure-tap 0.9s ease-in-out infinite;
+}
+
+.figure-mouth {
+  animation: figure-mouth 0.45s ease-in-out infinite;
+}

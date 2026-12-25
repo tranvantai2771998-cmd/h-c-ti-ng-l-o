@@ -123,6 +123,8 @@ export interface RoleplaySuggestion {
   /** Tên hình trong public/emoji: người nói trước, rồi tới các vật minh họa. */
   scene: string[];
   vi: string;
+  action: DialogueAction;
+  replyAction: DialogueAction;
   replyLao: string;
   replyPhoneticVi: string;
   replyScene: string[];
@@ -133,6 +135,7 @@ export interface RoleplaySuggestion {
 
 export type DialogueTopic =
   | 'greeting'
+  | 'daily'
   | 'food'
   | 'shopping'
   | 'travel'
@@ -150,10 +153,59 @@ export type DialogueSetting =
   | 'office'
   | 'home'
   | 'street'
+  | 'tuktuk'
   | 'hotel'
   | 'clinic'
   | 'river'
   | 'phone';
+
+/** Tư thế của một nhân vật trong cảnh hội thoại. */
+export type Pose =
+  | 'stand'
+  | 'wave'
+  | 'nop'
+  | 'sorry'
+  | 'ask'
+  | 'point'
+  | 'away'
+  | 'up'
+  | 'self'
+  | 'heart'
+  | 'give'
+  | 'take'
+  | 'pay'
+  | 'show'
+  | 'phone'
+  | 'phoneaway'
+  | 'phonesorry'
+  | 'phonesweat'
+  | 'phonetooth'
+  | 'think'
+  | 'thumbs'
+  | 'no'
+  | 'wait'
+  | 'eat'
+  | 'achehead'
+  | 'achethroat'
+  | 'cough'
+  | 'sleepy'
+  | 'sweat'
+  | 'fan'
+  | 'belly'
+  | 'write'
+  | 'hold'
+  | 'shake'
+  | 'wear'
+  | 'scan'
+  | 'watch'
+  | 'lean'
+  | 'ride';
+
+/** Tư thế, kèm vật cầm trên tay (tên hình trong public/emoji) nếu có. */
+export type ActorPose = Pose | `${Pose}:${string}`;
+
+/** Người nói làm gì, và người nghe làm gì nếu không chỉ đứng nghe. */
+export type DialogueAction = ActorPose | `${ActorPose}>${ActorPose}`;
 
 export type DialogueStep = 'listen' | 'shadow' | 'speak';
 
@@ -166,6 +218,7 @@ export interface DialogueTurn {
   phoneticVi: string;
   vi: string;
   scene: string[];
+  action: DialogueAction;
 }
 
 export interface RoleplayScenario {
@@ -179,12 +232,13 @@ export interface RoleplayScenario {
   /** Ảnh bìa; đoạn không có ảnh thì dùng `cover`. */
   image?: string;
   imageAlt?: string;
-  /** Bìa ghép từ hình trong public/emoji: người đối thoại, rồi tới vật minh họa. */
-  cover?: string[];
+  /** Hình đại diện trong public/emoji. */
+  cover?: string;
   botLao: string;
   botPhoneticVi: string;
   botScene: string[];
   botVi: string;
+  botAction: DialogueAction;
   suggestions: RoleplaySuggestion[];
   /** Các lượt trả lời tiếp theo, nếu đoạn hội thoại dài hơn một lượt. */
   nextTurns?: RoleplaySuggestion[];
@@ -202,6 +256,7 @@ export interface ChatMessage {
   lao: string;
   phoneticVi?: string;
   scene: string[];
+  action: DialogueAction;
   /** Bản thu giọng người học cho lượt này. */
   clip?: VoiceClip;
   vi: string;
