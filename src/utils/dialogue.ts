@@ -13,13 +13,21 @@ export const NO_REPS: DialogueReps = { listen: 0, shadow: 0, speak: 0 };
 
 function toTurns(sg: RoleplaySuggestion): DialogueTurn[] {
   return [
-    { speaker: 'user', lao: sg.lao, phoneticVi: sg.phoneticVi, vi: sg.vi, scene: sg.scene },
+    {
+      speaker: 'user',
+      lao: sg.lao,
+      phoneticVi: sg.phoneticVi,
+      vi: sg.vi,
+      scene: sg.scene,
+      action: sg.action,
+    },
     {
       speaker: 'bot',
       lao: sg.replyLao,
       phoneticVi: sg.replyPhoneticVi,
       vi: sg.replyVi,
       scene: sg.replyScene,
+      action: sg.replyAction,
     },
   ];
 }
@@ -33,6 +41,7 @@ export function dialogueTurns(scenario: RoleplayScenario): DialogueTurn[] {
       phoneticVi: scenario.botPhoneticVi,
       vi: scenario.botVi,
       scene: scenario.botScene,
+      action: scenario.botAction,
     },
     ...[...scenario.suggestions.slice(0, 1), ...(scenario.nextTurns ?? [])].flatMap(toTurns),
   ];

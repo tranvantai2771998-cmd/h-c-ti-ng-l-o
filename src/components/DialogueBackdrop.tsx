@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import type { DialogueSetting } from '../types/laolearn';
+import { emojiUrl } from '../utils/emoji';
 
 interface RoomProps {
   wall: string;
@@ -50,6 +51,21 @@ function Window({ x, y = 30 }: { x: number; y?: number }) {
     </g>
   );
 }
+
+const STREET = (
+  <>
+    <Outdoors ground="#8d95a1" />
+    <path fill="#e9d9b4" d="M186 60h108v142H186z" />
+    <path
+      fill="#d2bd8c"
+      d="M178 54h124v12H178zM196 34h22v20h-22zM262 34h22v20h-22zM226 18h28v36h-28z"
+    />
+    <path fill="#bfe6fb" d="M216 202v-66a24 24 0 0 1 48 0v66z" />
+    <Palm x={120} />
+    <Palm x={360} />
+    <path stroke="#fff" strokeWidth="5" strokeDasharray="34 22" d="M0 232h480" />
+  </>
+);
 
 const BACKDROPS: Record<DialogueSetting, ReactElement> = {
   market: (
@@ -122,18 +138,11 @@ const BACKDROPS: Record<DialogueSetting, ReactElement> = {
       <Palm x={424} />
     </>
   ),
-  street: (
+  street: STREET,
+  tuktuk: (
     <>
-      <Outdoors ground="#8d95a1" />
-      <path fill="#e9d9b4" d="M186 60h108v142H186z" />
-      <path
-        fill="#d2bd8c"
-        d="M178 54h124v12H178zM196 34h22v20h-22zM262 34h22v20h-22zM226 18h28v36h-28z"
-      />
-      <path fill="#bfe6fb" d="M216 202v-66a24 24 0 0 1 48 0v66z" />
-      <Palm x={120} />
-      <Palm x={360} />
-      <path stroke="#fff" strokeWidth="5" strokeDasharray="34 22" d="M0 232h480" />
+      {STREET}
+      <image href={emojiUrl('auto-rickshaw')} x="188" y="128" width="104" height="104" />
     </>
   ),
   hotel: (
@@ -191,7 +200,6 @@ const BACKDROPS: Record<DialogueSetting, ReactElement> = {
       <Window x={24} />
       <Window x={372} />
       <path fill="#fff" d="M236 0h8v260h-8z" />
-      <circle cx="240" cy="150" r="30" fill="#fff" />
     </>
   ),
 };
