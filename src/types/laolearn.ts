@@ -127,6 +127,8 @@ export interface RoleplaySuggestion {
   replyPhoneticVi: string;
   replyScene: string[];
   replyVi: string;
+  /** Câu này kết thúc đoạn, bỏ qua các lượt còn lại. */
+  ends?: boolean;
 }
 
 export type DialogueTopic =
@@ -140,10 +142,37 @@ export type DialogueTopic =
   | 'health'
   | 'problem';
 
+/** Nơi chốn dùng để vẽ cảnh hai người nói chuyện. */
+export type DialogueSetting =
+  | 'market'
+  | 'restaurant'
+  | 'shop'
+  | 'office'
+  | 'home'
+  | 'street'
+  | 'hotel'
+  | 'clinic'
+  | 'river'
+  | 'phone';
+
+export type DialogueStep = 'listen' | 'shadow' | 'speak';
+
+/** Số lần đã luyện xong cả đoạn, theo từng bước. */
+export type DialogueReps = Record<DialogueStep, number>;
+
+export interface DialogueTurn {
+  speaker: 'bot' | 'user';
+  lao: string;
+  phoneticVi: string;
+  vi: string;
+  scene: string[];
+}
+
 export interface RoleplayScenario {
   id: string;
   level: CefrLevel;
   topic: DialogueTopic;
+  setting: DialogueSetting;
   title: string;
   sub: string;
   context: string;
@@ -184,6 +213,7 @@ export interface DailyReviewPoint {
 }
 
 export interface PersistedProgress {
+  dialogueReps: Record<string, DialogueReps>;
   xp: number;
   masteredChars: string[];
   completedQuizzes: string[];

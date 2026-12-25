@@ -1,3 +1,5 @@
+import { emojiUrl } from '../utils/emoji';
+
 interface DialogueSceneProps {
   /** Tên hình trong public/emoji: người nói trước, rồi tới các vật minh họa. */
   scene: string[];
@@ -8,9 +10,13 @@ interface DialogueSceneProps {
   className?: string;
 }
 
-const emojiUrl = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.svg`;
-
-export function DialogueScene({ scene, alt, speaker, compact = false, className = '' }: DialogueSceneProps) {
+export function DialogueScene({
+  scene,
+  alt,
+  speaker,
+  compact = false,
+  className = '',
+}: DialogueSceneProps) {
   const [person, ...props] = scene;
   const background =
     speaker === 'bot' ? 'from-[#fff1d6] to-[#ffd9b8]' : 'from-[#dff3ff] to-[#cfe0ff]';

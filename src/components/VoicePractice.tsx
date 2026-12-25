@@ -45,11 +45,20 @@ async function captureSample(text: string): Promise<void> {
 
 interface VoicePracticeProps {
   lao: string;
+  sendLabel?: string;
+  skipLabel?: string;
+  passedHint?: string;
   onSend: (clip?: VoiceClip) => void;
 }
 
 /** Nghe mẫu, thu âm, nghe lại và chấm một câu. Đặt key theo câu để làm mới khi đổi câu. */
-export function VoicePractice({ lao, onSend }: VoicePracticeProps) {
+export function VoicePractice({
+  lao,
+  sendLabel = 'Gửi câu này',
+  skipLabel = 'Bỏ qua, gửi luôn',
+  passedHint = 'Bạn gửi câu này để nghe trả lời nhé.',
+  onSend,
+}: VoicePracticeProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [message, setMessage] = useState('');
   const [score, setScore] = useState<SpeechScore | null>(null);
@@ -200,7 +209,7 @@ export function VoicePractice({ lao, onSend }: VoicePracticeProps) {
             Âm {score.sound}%
             {score.tone !== null && `, ngữ điệu ${score.tone}%`}.{' '}
             {passed
-              ? 'Bạn gửi câu này để nghe trả lời nhé.'
+              ? passedHint
               : 'Bạn nghe lại câu mẫu, đọc rõ từng âm rồi thử lần nữa.'}
           </p>
           {score.tone !== null && (
@@ -231,7 +240,7 @@ export function VoicePractice({ lao, onSend }: VoicePracticeProps) {
           icon={Send}
           primary={passed}
         >
-          {passed || (clipUrl && !score) ? 'Gửi câu này' : 'Bỏ qua, gửi luôn'}
+          {passed || (clipUrl && !score) ? sendLabel : skipLabel}
         </PracticeButton>
       </div>
     </div>
