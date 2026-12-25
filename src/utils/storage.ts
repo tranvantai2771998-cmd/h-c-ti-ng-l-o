@@ -9,6 +9,7 @@ export function getDefaultProgress(): PersistedProgress {
     masteredChars: [],
     completedQuizzes: [],
     srsDeck: INITIAL_SRS_DECK.map((c) => ({ ...c })),
+    dialogueReps: {},
     reviewsByDate: {},
     showRoman: true,
     darkMode: false,

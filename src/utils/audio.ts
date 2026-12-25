@@ -6,8 +6,17 @@ export const NO_LAO_VOICE_EVENT = 'laolearn:no-lao-voice';
 
 let latestRequest = 0;
 
-function findLaoVoice(): SpeechSynthesisVoice | undefined {
-  return window.speechSynthesis.getVoices().find((v) => /^lo\b/i.test(v.lang));
+export interface SpeakerVoice {
+  gender: 'female' | 'male';
+  pitch?: number;
+}
+
+// Tên hai giọng Lào của Microsoft trong Edge
+const VOICE_NAMES = { female: /keomany/i, male: /chanthavong/i };
+
+function findLaoVoice(gender?: SpeakerVoice['gender']): SpeechSynthesisVoice | undefined {
+  const voices = window.speechSynthesis.getVoices().filter((v) => /^lo\b/i.test(v.lang));
+  return (gender && voices.find((v) => VOICE_NAMES[gender].test(v.name))) ?? voices[0];
 }
 
 /** Danh sách giọng nạp chậm ở lần mở đầu tiên, nên chờ một lúc rồi mới kết luận là không có. */
@@ -37,10 +46,15 @@ export function stopSpeaking(): void {
 }
 
 /** Đọc một câu; trả về true khi đã đọc trọn câu, false khi không có giọng, lỗi hoặc bị ngắt. */
-export async function speakLao(text: string, rate = 1.0): Promise<boolean> {
+export async function speakLao(
+  text: string,
+  rate = 1.0,
+  speaker?: SpeakerVoice,
+): Promise<boolean> {
   const request = ++latestRequest;
-  const voice = 'speechSynthesis' in window ? await waitForLaoVoice() : undefined;
+  const anyVoice = 'speechSynthesis' in window ? await waitForLaoVoice() : undefined;
   if (request !== latestRequest) return false;
+  const voice = anyVoice && (findLaoVoice(speaker?.gender) ?? anyVoice);
   if (!voice) {
     window.dispatchEvent(new Event(NO_LAO_VOICE_EVENT));
     return false;
@@ -50,6 +64,7 @@ export async function speakLao(text: string, rate = 1.0): Promise<boolean> {
   utter.voice = voice;
   utter.lang = voice.lang;
   utter.rate = rate;
+  utter.pitch = speaker?.pitch ?? 1;
   return new Promise((resolve) => {
     // Có trình duyệt không báo kết thúc, nên luôn có giới hạn thời gian
     const timer = window.setTimeout(() => resolve(false), SPEAK_TIMEOUT_MS);

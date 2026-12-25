@@ -10,9 +10,10 @@ import { VoiceNotice } from './components/VoiceNotice';
 import { VocabView } from './components/VocabView';
 import { CONSONANTS } from './data/laoPack';
 import { VOCAB_BANK } from './data/vocabBank';
-import type { NavTab, PersistedProgress, SrsCard, VocabWord } from './types/laolearn';
+import type { DialogueStep, NavTab, PersistedProgress, SrsCard, VocabWord } from './types/laolearn';
 import { getLast7Days, getStreak, toDateKey } from './utils/dates';
 import { isDue, scheduleCard, type SrsRating } from './utils/srs';
+import { NO_REPS } from './utils/dialogue';
 import { getDefaultProgress, loadProgress, saveProgress } from './utils/storage';
 
 function bumpTodayReview(reviewsByDate: PersistedProgress['reviewsByDate']) {
@@ -187,6 +188,17 @@ export default function App() {
     }));
   };
 
+ const handleDialogueRep = (scenarioId: string, step: DialogueStep) => {
+    setProgress((prev) => {
+      const reps = prev.dialogueReps[scenarioId] ?? NO_REPS;
+      return {
+        ...prev,
+        dialogueReps: { ...prev.dialogueReps, [scenarioId]: { ...reps, [step]: reps[step] + 1 } },
+        reviewsByDate: bumpTodayReview(prev.reviewsByDate),
+      };
+    });
+  };
+
   const handleResetAllProgress = () => {
     const defaults = getDefaultProgress();
     setProgress((prev) => ({
@@ -262,6 +274,8 @@ export default function App() {
             <RoleplayView
               showRoman={progress.showRoman}
               onPracticeTurn={handlePracticeRoleplayTurn}
+              dialogueReps={progress.dialogueReps}
+              onDialogueRep={handleDialogueRep}
             />
           )}
 
